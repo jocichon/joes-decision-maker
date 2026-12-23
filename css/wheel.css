@@ -1,0 +1,204 @@
+/*
+ * The wheel screen.
+ * Requires tokens.css and base.css.
+ */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  text-align: center;
+}
+
+.header h1 {
+  margin-top: var(--space-2);
+}
+
+.header p {
+  margin-top: var(--space-1);
+}
+
+/* ---------- Wheel ---------- */
+
+.wheel-wrap {
+  position: relative;
+  width: min(86vw, 340px);
+  aspect-ratio: 1;
+  margin: var(--space-4) auto 0;
+}
+
+.wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px var(--color-cedar-grain),
+    0 0 0 9px var(--color-cedar-dark),
+    0 12px 36px rgb(0 0 0 / 0.5);
+  transform: rotate(0deg);
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.12, 0.8, 0.18, 1);
+}
+
+.wheel-slice {
+  stroke: var(--color-cedar-grain);
+  stroke-width: 0.8;
+}
+
+.wheel-empty {
+  fill: var(--color-surface);
+}
+
+.wheel-label {
+  font-family: var(--font-display);
+  font-size: 10px; /* in wheel units: about 17px on a 340px wheel */
+  font-weight: 700;
+  fill: var(--color-bg);
+  pointer-events: none;
+}
+
+.pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 26px solid var(--color-accent);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.4));
+}
+
+.spin-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 24%;
+  aspect-ratio: 1;
+  border: 5px solid var(--color-cedar-grain);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.spin-btn:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+
+.spin-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---------- Result ---------- */
+
+.result {
+  min-height: 2.4em;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  text-align: center;
+}
+
+.result strong {
+  color: var(--color-accent);
+}
+
+/* ---------- Options ---------- */
+
+.options {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.add-form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.add-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-form .btn {
+  font-size: var(--text-xl);
+}
+
+.option-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-left: var(--space-2);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.option-list li:last-child {
+  border-bottom: 0;
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.option-label {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.remove-btn {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+
+.remove-btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-danger);
+}
+
+.list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.link-btn {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

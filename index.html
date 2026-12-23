@@ -4,15 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2b2f36">
+  <meta name="description" content="Can't choose? Add your options and let the wheel decide.">
   <title>Joe's Decision Maker</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/wheel.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main class="page">
-    <h1>Joe's Decision Maker</h1>
-    <p class="muted">Can't choose? Let the wheel decide.</p>
-    <p>Coming soon.</p>
+  <main class="page app">
+    <header class="header">
+      <h1>Joe's Decision Maker</h1>
+      <p class="muted">Can't choose? Let the wheel decide.</p>
+    </header>
+
+    <section class="wheel-wrap" aria-label="Decision wheel">
+      <div class="pointer" aria-hidden="true"></div>
+      <svg id="wheel" class="wheel" viewBox="-100 -100 200 200" aria-hidden="true">
+        <g id="wheel-slices"></g>
+      </svg>
+      <button id="spin" class="spin-btn" type="button">Spin</button>
+    </section>
+
+    <p id="result" class="result" aria-live="polite"></p>
+
+    <section class="options" aria-label="Your options">
+      <form id="add-form" class="add-form" autocomplete="off">
+        <label for="option-input" class="visually-hidden">Add an option</label>
+        <input id="option-input" type="text" maxlength="40" placeholder="Add an option…" enterkeyhint="done">
+        <button type="submit" class="btn btn-primary" aria-label="Add option">+</button>
+      </form>
+
+      <ul id="option-list" class="option-list"></ul>
+
+      <div class="list-footer">
+        <span id="option-count" class="muted"></span>
+        <button id="clear-all" type="button" class="link-btn">Clear all</button>
+      </div>
+    </section>
   </main>
 </body>
 </html>
