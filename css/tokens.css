@@ -1,0 +1,54 @@
+/*
+ * Design tokens: the app's colours, fonts and sizes in one place.
+ * Every other stylesheet uses these variables instead of raw values.
+ */
+
+:root {
+  /* Base: slate */
+  --color-bg: #2b2f36;           /* Slate: page background */
+  --color-surface: #3a3f47;      /* Slate Surface: cards, panels */
+  --color-text: #f1f2f0;         /* Mist: main text (12:1 on bg) */
+  --color-text-muted: #a7adb5;   /* Slate Mist: secondary text (5.9:1 on bg, 4.7:1 on surface) */
+
+  /* Accent: honey */
+  --color-accent: #e6c98f;       /* Honey Straw: buttons, the pick */
+  --color-accent-hover: #f0dbb0;
+  --color-on-accent: #2b2f36;    /* Text on accent (8.4:1) */
+
+  /* Wood */
+  --color-cedar: #c0844f;        /* Die faces */
+  --color-cedar-grain: #753f1f;  /* Grain lines, rims */
+  --color-cedar-dark: #4a2812;   /* Outer rim */
+  --color-ink: #3a1f0e;          /* Burned lettering on cedar (4.8:1) */
+
+  /* Felt tray */
+  --color-sage: #637a64;
+  --color-sage-deep: #46574a;
+
+  /* Feedback */
+  --color-danger: #e8957a;       /* 4.5:1 on surface */
+
+  /* Fonts (files in /fonts, ADR 0008) */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Zilla Slab", Georgia, serif;
+
+  /* Sizes */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px: body and inputs (ADR 0010) */
+  --text-lg: 1.25rem;    /* 20px */
+  --text-xl: 1.5rem;     /* 24px */
+  --text-2xl: 2rem;      /* 32px */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-full: 999px;
+
+  --tap-target: 44px;    /* Minimum tap size (ADR 0010) */
+  --page-max: 480px;     /* Content width on larger screens */
+}
