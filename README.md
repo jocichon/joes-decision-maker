@@ -19,11 +19,13 @@ Then go to http://localhost:8000. Opening `index.html` directly from disk won't 
 
 ## Running tests
 
-Requires Node 20 or later. No install needed:
+Requires Node 22 or later. No install needed. From the project folder:
 
 ```sh
-node --test tests/
+node --test
 ```
+
+Node finds every `*.test.js` file on its own.
 
 ## How decisions are made
 
