@@ -140,9 +140,33 @@
         <button id="change-area-btn" type="button" class="link-btn">Change</button>
       </p>
 
-      <p class="sample-note muted">Sample places for now. Real nearby restaurants are coming.</p>
+      <div class="filters">
+        <label class="filter">
+          <span class="filter-label">Price</span>
+          <select id="price-filter">
+            <option value="any">Any</option>
+            <option value="$">$</option>
+            <option value="$$">$$</option>
+            <option value="$$$">$$$</option>
+          </select>
+        </label>
+        <label class="filter">
+          <span class="filter-label">Rating</span>
+          <select id="rating-filter">
+            <option value="any">Any</option>
+            <option value="4">4+ stars</option>
+            <option value="4.5">4.5+ stars</option>
+          </select>
+        </label>
+      </div>
+      <p id="filter-hint" class="filter-hint muted" hidden>New filters apply on your next roll.</p>
 
       <div id="die-tray" class="die-tray" aria-hidden="true"></div>
+
+      <div id="dinner-status" class="dinner-status" role="status" hidden>
+        <p id="dinner-status-text"></p>
+        <button id="dinner-status-action" type="button" class="btn btn-secondary" hidden></button>
+      </div>
 
       <button id="roll-btn" type="button" class="btn btn-primary roll-btn">Roll</button>
 
@@ -158,9 +182,10 @@
         </div>
       </section>
 
-      <section aria-labelledby="on-the-die">
+      <section id="places-section" aria-labelledby="on-the-die" hidden>
         <h2 id="on-the-die" class="result-label muted">On the die</h2>
         <ul id="place-list" class="place-list"></ul>
+        <p class="attribution" translate="no">Google Maps</p>
       </section>
 
       <div id="dinner-empty" class="dinner-empty" hidden>
