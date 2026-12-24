@@ -9,7 +9,7 @@
 import { randomIndex } from "./random.js";
 import { loadOptions, saveOptions, MAX_OPTIONS, MAX_OPTION_LENGTH } from "./storage.js";
 
-const DEFAULT_OPTIONS = ["Movie night", "Board games", "Go for a walk"];
+const DEFAULT_OPTIONS = ["Thai", "Pizza", "Italian", "Tacos", "Burgers"];
 const SPIN_MS = 4200;
 const EXTRA_TURNS = 5;
 
