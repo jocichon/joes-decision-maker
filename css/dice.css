@@ -227,3 +227,57 @@
   padding: var(--space-6) var(--space-4);
   text-align: center;
 }
+
+/* ---------- Step 1: where to search ---------- */
+
+.location-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.location-step .btn-primary {
+  width: 100%;
+}
+
+.location-error {
+  color: var(--color-danger);
+}
+
+.area-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.area-form .btn {
+  font-size: var(--text-base); /* not the large "+" size from the wheel's add form */
+}
+
+.area-form label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+/* ---------- Search area line ---------- */
+
+.search-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.search-area .link-btn {
+  min-height: var(--tap-target);
+}

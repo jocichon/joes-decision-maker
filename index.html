@@ -48,6 +48,10 @@
         </svg>
       </a>
     </nav>
+
+    <footer class="home-footer">
+      <a href="privacy.html">Privacy &amp; terms</a>
+    </footer>
   </main>
 
   <!-- Spin Decision: shown when the address ends in #spin -->
@@ -106,35 +110,66 @@
       </div>
     </header>
 
-    <p class="sample-note muted">Sample places for now. Real nearby restaurants are coming.</p>
+    <!-- Step 1: where to search. Shown until the user chooses. -->
+    <section id="location-step" class="location-step" aria-labelledby="location-heading">
+      <h2 id="location-heading">Where are you?</h2>
+      <p>Dinner Dice uses your location to find nearby restaurants. It's sent to Google and never saved.</p>
 
-    <div id="die-tray" class="die-tray" aria-hidden="true"></div>
+      <button id="use-location-btn" type="button" class="btn btn-primary">Use my location</button>
+      <p id="location-error" class="location-error" role="alert" hidden></p>
 
-    <button id="roll-btn" type="button" class="btn btn-primary roll-btn">Roll</button>
+      <form id="area-form" class="area-form" autocomplete="off">
+        <label for="area-input">Or type a neighborhood or ZIP code</label>
+        <div class="add-form">
+          <input id="area-input" type="text" maxlength="60" placeholder="e.g. Capitol Hill or 98102" enterkeyhint="search">
+          <button type="submit" class="btn btn-secondary">Go</button>
+        </div>
+      </form>
 
-    <section id="dinner-result" class="dinner-result" aria-label="Tonight's pick" hidden>
-      <div>
-        <p class="result-label muted">Tonight you're having</p>
-        <p id="result-name" class="result-name"></p>
-        <p id="result-detail"></p>
-      </div>
-      <div class="result-actions">
-        <a id="directions-link" class="btn btn-primary" href="#" target="_blank" rel="noopener" hidden>Directions</a>
-        <button id="not-this-btn" type="button" class="btn btn-secondary">Not this one</button>
-      </div>
+      <p class="muted small"><a href="privacy.html">Privacy &amp; terms</a></p>
     </section>
 
-    <section aria-labelledby="on-the-die">
-      <h2 id="on-the-die" class="result-label muted">On the die</h2>
-      <ul id="place-list" class="place-list"></ul>
-    </section>
+    <!-- Step 2: the die. Shown once there's somewhere to search. -->
+    <div id="dinner-main" class="app" hidden>
+      <p class="search-area">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle>
+        </svg>
+        <span id="search-area-text"></span>
+        <button id="change-area-btn" type="button" class="link-btn">Change</button>
+      </p>
 
-    <div id="dinner-empty" class="dinner-empty" hidden>
-      <p>That's every place on the die.</p>
-      <button id="start-over-btn" type="button" class="btn btn-secondary">Start over</button>
+      <p class="sample-note muted">Sample places for now. Real nearby restaurants are coming.</p>
+
+      <div id="die-tray" class="die-tray" aria-hidden="true"></div>
+
+      <button id="roll-btn" type="button" class="btn btn-primary roll-btn">Roll</button>
+
+      <section id="dinner-result" class="dinner-result" aria-label="Tonight's pick" hidden>
+        <div>
+          <p class="result-label muted">Tonight you're having</p>
+          <p id="result-name" class="result-name"></p>
+          <p id="result-detail"></p>
+        </div>
+        <div class="result-actions">
+          <a id="directions-link" class="btn btn-primary" href="#" target="_blank" rel="noopener" hidden>Directions</a>
+          <button id="not-this-btn" type="button" class="btn btn-secondary">Not this one</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="on-the-die">
+        <h2 id="on-the-die" class="result-label muted">On the die</h2>
+        <ul id="place-list" class="place-list"></ul>
+      </section>
+
+      <div id="dinner-empty" class="dinner-empty" hidden>
+        <p>That's every place on the die.</p>
+        <button id="start-over-btn" type="button" class="btn btn-secondary">Start over</button>
+      </div>
+
+      <p id="dinner-announce" class="visually-hidden" aria-live="polite"></p>
     </div>
-
-    <p id="dinner-announce" class="visually-hidden" aria-live="polite"></p>
   </main>
 </body>
 </html>
