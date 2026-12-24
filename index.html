@@ -106,7 +106,35 @@
       </div>
     </header>
 
-    <p class="coming-soon muted">Coming soon: roll a wooden die for one of the six closest restaurants that are open now.</p>
+    <p class="sample-note muted">Sample places for now. Real nearby restaurants are coming.</p>
+
+    <div id="die-tray" class="die-tray" aria-hidden="true"></div>
+
+    <button id="roll-btn" type="button" class="btn btn-primary roll-btn">Roll</button>
+
+    <section id="dinner-result" class="dinner-result" aria-label="Tonight's pick" hidden>
+      <div>
+        <p class="result-label muted">Tonight you're having</p>
+        <p id="result-name" class="result-name"></p>
+        <p id="result-detail"></p>
+      </div>
+      <div class="result-actions">
+        <a id="directions-link" class="btn btn-primary" href="#" target="_blank" rel="noopener" hidden>Directions</a>
+        <button id="not-this-btn" type="button" class="btn btn-secondary">Not this one</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="on-the-die">
+      <h2 id="on-the-die" class="result-label muted">On the die</h2>
+      <ul id="place-list" class="place-list"></ul>
+    </section>
+
+    <div id="dinner-empty" class="dinner-empty" hidden>
+      <p>That's every place on the die.</p>
+      <button id="start-over-btn" type="button" class="btn btn-secondary">Start over</button>
+    </div>
+
+    <p id="dinner-announce" class="visually-hidden" aria-live="polite"></p>
   </main>
 </body>
 </html>
