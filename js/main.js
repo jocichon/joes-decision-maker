@@ -1,5 +1,5 @@
 /*
- * Entry point. Starts the wheel and switches between the screens.
+ * Entry point. Starts both tools and switches between the screens.
  *
  * The screen is chosen by the end of the address:
  *   #dinner   Dinner Dice
@@ -11,6 +11,7 @@
  */
 
 import { initWheel } from "./wheel.js";
+import { initDinner } from "./dinner.js";
 
 const screens = {
   home: document.getElementById("screen-home"),
@@ -38,6 +39,7 @@ function showScreen(name, { moveFocus }) {
 }
 
 initWheel();
+initDinner();
 showScreen(screenForHash(location.hash), { moveFocus: false });
 
 window.addEventListener("hashchange", () => {
