@@ -1,23 +1,30 @@
 /*
- * Entry point. Starts the wheel and switches between the two screens.
+ * Entry point. Starts the wheel and switches between the screens.
  *
- * The screen is chosen by the end of the address: "#dinner" shows
- * Dinner Dice, anything else shows the wheel. Using the address means
- * the browser's back button and bookmarks work without extra code.
+ * The screen is chosen by the end of the address:
+ *   #dinner   Dinner Dice
+ *   #spin     Spin Decision (the wheel)
+ *   anything else: the home screen, where the user picks a tool
+ *
+ * Using the address means the browser's back button and bookmarks
+ * work without extra code.
  */
 
 import { initWheel } from "./wheel.js";
 
 const screens = {
-  wheel: document.getElementById("screen-wheel"),
+  home: document.getElementById("screen-home"),
+  spin: document.getElementById("screen-spin"),
   dinner: document.getElementById("screen-dinner"),
 };
 
+const ROUTES = { "#spin": "spin", "#dinner": "dinner" };
+
 function screenForHash(hash) {
-  return hash === "#dinner" ? "dinner" : "wheel";
+  return ROUTES[hash] ?? "home";
 }
 
-// Shows one screen and hides the other. After a switch (not on first
+// Shows one screen and hides the others. After a switch (not on first
 // load), focus moves to the new screen's heading so screen readers
 // announce where the user is.
 function showScreen(name, { moveFocus }) {

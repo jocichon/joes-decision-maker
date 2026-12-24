@@ -135,7 +135,7 @@ export function initWheel() {
   const el = {
     wheel: document.getElementById("wheel"),
     slices: document.getElementById("wheel-slices"),
-    spin: document.getElementById("spin"),
+    spin: document.getElementById("spin-btn"),
     result: document.getElementById("result"),
     form: document.getElementById("add-form"),
     input: document.getElementById("option-input"),
