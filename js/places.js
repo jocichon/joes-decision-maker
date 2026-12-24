@@ -2,69 +2,76 @@
  * The only file that talks to Google (ADR 0002).
  *
  * searchRestaurants(searchArea, filters) finds up to six restaurants
- * that are open now, closest first (ADR 0005), using Text Search from
- * the Maps JavaScript API.
+ * that are open now, closest first (ADR 0005), by calling Places API
+ * (New) Text Search directly with fetch.
  *
- * Google's script is loaded the first time Dinner Dice searches, never
- * before, so the rest of the app contacts no one.
+ * Google is contacted only when Dinner Dice searches, so the rest of
+ * the app contacts no one.
  *
- * The pure functions at the top have no DOM or network access, so they
- * can be tested in Node.
+ * The pure functions at the top have no network access, so they can
+ * be tested in Node.
  */
 
 import { GOOGLE_MAPS_API_KEY } from "./config.js";
 
+const SEARCH_URL = "https://places.googleapis.com/v1/places:searchText";
 export const MAX_PLACES = 6;
 const SEARCH_RADIUS_METERS = 3000;
 
 // Only these fields are requested. Rating, price and opening hours are
 // left out on purpose: requesting them moves every search to Google's
 // more expensive Enterprise tier (ADR 0005).
-export const FIELDS = ["id", "displayName", "location", "primaryTypeDisplayName", "googleMapsURI"];
+export const FIELD_MASK = [
+  "places.id",
+  "places.displayName",
+  "places.location",
+  "places.primaryTypeDisplayName",
+  "places.googleMapsUri",
+].join(",");
 
 // Our price choices, as Google price levels.
 const PRICE_LEVELS = {
-  $: ["INEXPENSIVE"],
-  $$: ["MODERATE"],
-  $$$: ["EXPENSIVE", "VERY_EXPENSIVE"],
+  $: ["PRICE_LEVEL_INEXPENSIVE"],
+  $$: ["PRICE_LEVEL_MODERATE"],
+  $$$: ["PRICE_LEVEL_EXPENSIVE", "PRICE_LEVEL_VERY_EXPENSIVE"],
 };
 
 /* ---------- Pure functions (tested in tests/places.test.js) ---------- */
 
-// Builds the Text Search request.
+// Builds the Text Search request body.
 //   searchArea: { lat, lng } from the device, or { text } that was typed
 //   filters:    { price, rating } from storage.js
-//   enums:      google.maps.places, or a stand-in in tests
-export function buildSearchRequest(searchArea, filters, enums) {
-  const request = {
-    fields: FIELDS,
+export function buildSearchRequest(searchArea, filters) {
+  const body = {
     includedType: "restaurant",
-    useStrictTypeFiltering: true,
-    isOpenNow: true,
+    strictTypeFiltering: true,
+    openNow: true,
     maxResultCount: MAX_PLACES,
   };
 
   if ("text" in searchArea) {
     // A typed area: let Google find it, ranked by relevance.
-    request.textQuery = `restaurants in ${searchArea.text}`;
-    request.rankPreference = enums.SearchByTextRankPreference.RELEVANCE;
+    body.textQuery = `restaurants in ${searchArea.text}`;
+    body.rankPreference = "RELEVANCE";
   } else {
-    request.textQuery = "restaurants";
-    request.locationBias = {
-      center: { lat: searchArea.lat, lng: searchArea.lng },
-      radius: SEARCH_RADIUS_METERS,
+    body.textQuery = "restaurants";
+    body.locationBias = {
+      circle: {
+        center: { latitude: searchArea.lat, longitude: searchArea.lng },
+        radius: SEARCH_RADIUS_METERS,
+      },
     };
-    request.rankPreference = enums.SearchByTextRankPreference.DISTANCE;
+    body.rankPreference = "DISTANCE";
   }
 
   if (filters.price in PRICE_LEVELS) {
-    request.priceLevels = PRICE_LEVELS[filters.price].map((level) => enums.PriceLevel[level]);
+    body.priceLevels = PRICE_LEVELS[filters.price];
   }
   if (filters.rating !== "any") {
-    request.minRating = Number(filters.rating);
+    body.minRating = Number(filters.rating);
   }
 
-  return request;
+  return body;
 }
 
 // Straight-line distance in miles, rounded to 0.1.
@@ -80,19 +87,19 @@ export function distanceMiles(from, to) {
   return Math.round(miles * 10) / 10;
 }
 
-// Turns a Google Place into the small object the screen uses.
-// Distance is only known when the search used the device's location.
+// Turns one place from Google's response into the small object the
+// screen uses. Distance is only known when the search used the
+// device's location.
 export function toPlace(googlePlace, searchArea) {
-  const location = googlePlace.location;
-  const lat = typeof location?.lat === "function" ? location.lat() : location?.lat;
-  const lng = typeof location?.lng === "function" ? location.lng() : location?.lng;
+  const lat = googlePlace.location?.latitude;
+  const lng = googlePlace.location?.longitude;
   const hasOrigin = "lat" in searchArea;
   return {
     id: googlePlace.id,
-    name: googlePlace.displayName ?? "Unnamed place",
-    type: googlePlace.primaryTypeDisplayName ?? "Restaurant",
+    name: googlePlace.displayName?.text ?? "Unnamed place",
+    type: googlePlace.primaryTypeDisplayName?.text ?? "Restaurant",
     distance: hasOrigin && lat != null && lng != null ? distanceMiles(searchArea, { lat, lng }) : null,
-    mapsUrl: googlePlace.googleMapsURI ?? null,
+    mapsUrl: googlePlace.googleMapsUri ?? null,
   };
 }
 
@@ -103,64 +110,51 @@ export const SEARCH_ERRORS = {
   network: "Couldn't reach Google. Check your connection and try again.",
 };
 
-export function searchErrorReason(error) {
-  const text = String(error?.message ?? error).toUpperCase();
-  if (/RESOURCE_EXHAUSTED|OVER_QUERY_LIMIT|QUOTA|429/.test(text)) return "limit";
-  if (/REFERER|REFERRER|API_KEY|APINOTACTIVATED|NOT AUTHORIZED|PERMISSION_DENIED|403/.test(text)) return "key";
+// Sorts a failed response into one of the reasons above.
+//   status: the HTTP status (0 if the request never got a response)
+export function searchErrorReason(status) {
+  if (status === 429) return "limit";
+  if (status === 400 || status === 401 || status === 403) return "key";
   return "network";
-}
-
-/* ---------- Loading Google's script ---------- */
-
-let placesLibrary = null;
-
-function loadPlacesLibrary() {
-  if (placesLibrary) return placesLibrary;
-
-  placesLibrary = new Promise((resolve, reject) => {
-    const callback = "__jdmMapsReady";
-    const fail = (message) => {
-      placesLibrary = null; // allow a retry
-      reject(new Error(message));
-    };
-
-    window[callback] = () => {
-      google.maps.importLibrary("places").then(resolve, (error) => fail(error.message));
-    };
-    // Google calls this if the key is refused (wrong site, API not enabled).
-    window.gm_authFailure = () => fail("API_KEY refused");
-
-    const script = document.createElement("script");
-    const params = new URLSearchParams({
-      key: GOOGLE_MAPS_API_KEY,
-      loading: "async",
-      callback,
-      v: "weekly",
-    });
-    script.src = `https://maps.googleapis.com/maps/api/js?${params}`;
-    script.async = true;
-    script.onerror = () => fail("Network error loading Google Maps");
-    document.head.append(script);
-  });
-
-  return placesLibrary;
 }
 
 /* ---------- Searching ---------- */
 
+function fail(reason, detail) {
+  const error = new Error(SEARCH_ERRORS[reason]);
+  error.reason = reason;
+  error.detail = detail;
+  return error;
+}
+
 // Resolves to up to six places: { id, name, type, distance, mapsUrl }.
 // Rejects with an Error whose `reason` is a key of SEARCH_ERRORS.
 export async function searchRestaurants(searchArea, filters) {
+  let response;
   try {
-    const { Place, SearchByTextRankPreference, PriceLevel } = await loadPlacesLibrary();
-    const request = buildSearchRequest(searchArea, filters, { SearchByTextRankPreference, PriceLevel });
-    const { places } = await Place.searchByText(request);
-    return places.slice(0, MAX_PLACES).map((place) => toPlace(place, searchArea));
-  } catch (error) {
-    const reason = searchErrorReason(error);
-    const friendly = new Error(SEARCH_ERRORS[reason]);
-    friendly.reason = reason;
-    friendly.cause = error;
-    throw friendly;
+    response = await fetch(SEARCH_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+        "X-Goog-FieldMask": FIELD_MASK,
+      },
+      body: JSON.stringify(buildSearchRequest(searchArea, filters)),
+      // Send the full page address, not just the domain, so the key's
+      // website restriction (.../joes-decision-maker/*) can match it.
+      referrerPolicy: "no-referrer-when-downgrade",
+    });
+  } catch (networkError) {
+    throw fail("network", networkError.message);
   }
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    // Google's exact reason, for whoever opens the browser console.
+    console.warn(`Places search failed (${response.status}):`, body);
+    throw fail(searchErrorReason(response.status), body);
+  }
+
+  const data = await response.json();
+  return (data.places ?? []).slice(0, MAX_PLACES).map((place) => toPlace(place, searchArea));
 }
