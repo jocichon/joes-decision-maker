@@ -1,7 +1,7 @@
 # ADR 0005: How Dinner Dice picks its six places
 
 - **Status:** Accepted
-- **Date:** 2026-12-19
+- **Date:** 2026-12-19 (updated 2026-12-23)
 - **Deciders:** jocichon
 
 ## Context
@@ -38,10 +38,10 @@ Use **Option A, the six closest open places**, found with Google's **Text Search
 | Open now | `openNow: true`, always on and not shown as a control |
 | Ranking | `rankPreference: DISTANCE` |
 | Area | A circle around the user's rounded location (ADR 0004) |
-| Results | `pageSize: 6` |
+| Results | `maxResultCount: 6` |
 | Price | `priceLevels` from the Price control, if set |
 | Rating | `minRating` from the Rating control, if set |
-| Fields | Name, location, address, primary type, Google Maps link. No rating, price or hours fields, so lookups stay on the cheaper Pro tier (to be confirmed in the spike). |
+| Fields | `id`, `displayName`, `location`, `primaryTypeDisplayName`, `googleMapsURI`. No rating, price or hours fields, so lookups stay on the cheaper Pro tier (to be confirmed in the spike). |
 
 ### The controls
 
@@ -63,7 +63,7 @@ Use **Option A, the six closest open places**, found with Google's **Text Search
 
 - **Roll again:** pick again from the same six, with no new lookup. The same place can come up twice.
 - **Not this one:** remove the current place from the die for this visit, then roll again.
-- **New lookup only when:** a filter has changed, the user comes back to Dinner Dice, or the list is more than 15 minutes old.
+- **New lookup only when:** a filter has changed, the location has changed, or the list is more than 15 minutes old. Switching to another screen and back doesn't search again, so moving around the app doesn't use up the daily limit.
 - The list lives in memory only and is gone when the page closes.
 
 ## Consequences

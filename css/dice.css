@@ -4,9 +4,74 @@
  * Requires tokens.css, base.css and home.css (for the shared header).
  */
 
-.sample-note {
+/* ---------- Filters ---------- */
+
+.filters {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.filter {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.filter-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.filter select {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.filter select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.filter-hint {
   font-size: var(--text-sm);
   text-align: center;
+}
+
+/* ---------- Searching, nothing found, errors ---------- */
+
+.dinner-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+/* ---------- Google attribution ---------- */
+/* Text form of Google's required attribution: weight 400, white,
+   12–16px, one line, never translated. */
+
+.attribution {
+  margin-top: var(--space-3);
+  font-family: Roboto, var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: #ffffff;
+  white-space: nowrap;
 }
 
 /* ---------- Felt tray ---------- */
