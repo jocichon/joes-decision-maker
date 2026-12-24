@@ -128,3 +128,17 @@
 h1[tabindex="-1"]:focus {
   outline: none;
 }
+
+/* ---------- Home footer ---------- */
+
+.home-footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.home-footer a {
+  display: inline-block;
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+}

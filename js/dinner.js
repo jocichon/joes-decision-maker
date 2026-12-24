@@ -1,13 +1,20 @@
 /*
- * The Dinner Dice screen (ADR 0005): six places on a die, a fair roll,
- * the result, Roll again and Not this one.
+ * The Dinner Dice screen.
+ *
+ * Step 1, where to search (ADR 0004): the user taps "Use my location"
+ * or types a neighborhood or ZIP code. Nothing is asked before that,
+ * and the choice is kept in memory for this visit only.
+ *
+ * Step 2, the die (ADR 0005): six places, a fair roll, the result,
+ * Roll again and Not this one.
  *
  * For now the places are samples. A later PR replaces them with the
- * six closest open restaurants from Google Places.
+ * six closest open restaurants from Google Places, near `searchArea`.
  */
 
 import { randomIndex } from "./random.js";
 import { createDie } from "./dice.js";
+import { getLocation } from "./location.js";
 
 // Sample places, shown until the real lookup exists. Distances in miles.
 const SAMPLE_PLACES = [
@@ -21,6 +28,14 @@ const SAMPLE_PLACES = [
 
 export function initDinner() {
   const el = {
+    locationStep: document.getElementById("location-step"),
+    useLocation: document.getElementById("use-location-btn"),
+    locationError: document.getElementById("location-error"),
+    areaForm: document.getElementById("area-form"),
+    areaInput: document.getElementById("area-input"),
+    main: document.getElementById("dinner-main"),
+    searchAreaText: document.getElementById("search-area-text"),
+    changeArea: document.getElementById("change-area-btn"),
     tray: document.getElementById("die-tray"),
     roll: document.getElementById("roll-btn"),
     result: document.getElementById("dinner-result"),
@@ -33,6 +48,10 @@ export function initDinner() {
     startOver: document.getElementById("start-over-btn"),
     announce: document.getElementById("dinner-announce"),
   };
+
+  // Where to search: null until the user chooses, then either
+  // { lat, lng } (rounded) or { text: "98102" }. Memory only, never saved.
+  let searchArea = null;
 
   const die = createDie(el.tray);
   let places = [...SAMPLE_PLACES];
@@ -113,9 +132,73 @@ export function initDinner() {
     el.roll.focus();
   }
 
+  /* ---------- Step 1: where to search ---------- */
+
+  function showStep() {
+    const choosing = searchArea === null;
+    el.locationStep.hidden = !choosing;
+    el.main.hidden = choosing;
+    if (!choosing) {
+      el.searchAreaText.textContent = "text" in searchArea ? `Near ${searchArea.text}` : "Near you";
+    }
+  }
+
+  function showLocationError(message) {
+    el.locationError.textContent = message;
+    el.locationError.hidden = false;
+  }
+
+  async function useMyLocation() {
+    el.useLocation.disabled = true;
+    el.useLocation.textContent = "Finding you…";
+    el.locationError.hidden = true;
+    try {
+      searchArea = await getLocation();
+      showStep();
+      el.roll.focus();
+    } catch (error) {
+      const hint =
+        error.reason === "denied"
+          ? " You can turn it on in your browser's settings, or type a neighborhood or ZIP code below."
+          : " You can try again, or type a neighborhood or ZIP code below.";
+      showLocationError(error.message + hint);
+    } finally {
+      el.useLocation.disabled = false;
+      el.useLocation.textContent = "Use my location";
+    }
+  }
+
+  function useTypedArea(event) {
+    event.preventDefault();
+    const text = el.areaInput.value.trim().replace(/\s+/g, " ");
+    if (!text) {
+      showLocationError("Type a neighborhood or ZIP code first.");
+      el.areaInput.focus();
+      return;
+    }
+    searchArea = { text };
+    el.locationError.hidden = true;
+    showStep();
+    el.roll.focus();
+  }
+
+  function changeArea() {
+    searchArea = null;
+    el.areaInput.value = "";
+    showStep();
+    el.useLocation.focus();
+  }
+
+  el.useLocation.addEventListener("click", useMyLocation);
+  el.areaForm.addEventListener("submit", useTypedArea);
+  el.changeArea.addEventListener("click", changeArea);
+
+  /* ---------- Step 2: the die ---------- */
+
   el.roll.addEventListener("click", roll);
   el.notThis.addEventListener("click", notThisOne);
   el.startOver.addEventListener("click", startOver);
 
   renderPlaces();
+  showStep();
 }

@@ -1,0 +1,32 @@
+/*
+ * The Privacy & terms page: readable body text.
+ * Requires tokens.css, base.css and home.css (for the shared header).
+ */
+
+.prose h2 {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.prose p,
+.prose li {
+  max-width: 65ch;
+}
+
+.prose p + p {
+  margin-top: var(--space-3);
+}
+
+.prose > p:first-of-type {
+  margin-top: var(--space-6);
+}
+
+.prose ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
