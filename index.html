@@ -4,19 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2b2f36">
-  <meta name="description" content="Can't choose? Add your options and let the wheel decide.">
+  <meta name="description" content="Can't choose? Add your options and let the wheel decide, or roll Dinner Dice for a nearby restaurant.">
   <title>Joe's Decision Maker</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/wheel.css">
+  <link rel="stylesheet" href="css/dice.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main class="page app">
+  <!-- Wheel screen: shown when the address has no #dinner -->
+  <main id="screen-wheel" class="page app" data-title="Joe's Decision Maker">
     <header class="header">
-      <h1>Joe's Decision Maker</h1>
+      <h1 tabindex="-1">Joe's Decision Maker</h1>
       <p class="muted">Can't choose? Let the wheel decide.</p>
     </header>
+
+    <a href="#dinner" class="dinner-link">
+      <span class="die-icon" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span class="dinner-link-text">
+        <span class="dinner-link-title">Dinner Dice</span>
+        <span class="muted">Roll for one of the 6 closest restaurants</span>
+      </span>
+      <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6"></path>
+      </svg>
+    </a>
 
     <section class="wheel-wrap" aria-label="Decision wheel">
       <div class="pointer" aria-hidden="true"></div>
@@ -42,6 +58,24 @@
         <button id="clear-all" type="button" class="link-btn">Clear all</button>
       </div>
     </section>
+  </main>
+
+  <!-- Dinner Dice screen: shown when the address ends in #dinner -->
+  <main id="screen-dinner" class="page app" data-title="Dinner Dice · Joe's Decision Maker" hidden>
+    <header class="dinner-header">
+      <a href="#" class="back-btn" aria-label="Back to the wheel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6"></path>
+        </svg>
+      </a>
+      <div class="dinner-title">
+        <p class="eyebrow muted">Joe's Decision Maker</p>
+        <h1 tabindex="-1">Dinner Dice</h1>
+      </div>
+    </header>
+
+    <p class="coming-soon muted">Coming soon: roll a wooden die for one of the six closest restaurants that are open now.</p>
   </main>
 </body>
 </html>

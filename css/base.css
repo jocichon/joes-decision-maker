@@ -60,6 +60,11 @@ svg {
   max-width: 100%;
 }
 
+/* The hidden attribute always hides, even on elements whose class sets display. */
+[hidden] {
+  display: none !important;
+}
+
 /* ---------- Layout ---------- */
 
 .page {
